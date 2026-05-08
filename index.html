@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SKYFAST | Soft UI Pro</title>
+    
+    <style>
+        :root { 
+            --bg-color: #e0e5ec;
+            --main-text: #444;
+            --soft-shadow: 9px 9px 16px rgb(163,177,198,0.6), -9px -9px 16px rgba(255,255,255, 0.5);
+            --inner-shadow: inset 6px 6px 12px #b8b9be, inset -6px -6px 12px #ffffff;
+            --accent-blue: #448aff;
+            --accent-pink: #ff4081;
+            --accent-green: #4caf50;
+            --accent-orange: #ff9800;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg-color); color: var(--main-text); margin: 0; padding: 10px; }
+
+        #loginOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; }
+        .company-logo { font-size: 2.5rem; font-weight: 900; color: var(--accent-blue); text-shadow: 2px 2px 4px #b8b9be, -2px -2px 4px #fff; margin-bottom: 30px; letter-spacing: 3px; }
+        .login-box { padding: 40px 30px; background: var(--bg-color); border-radius: 30px; box-shadow: var(--soft-shadow); width: 85%; max-width: 350px; text-align: center; }
+        .login-box input { width: 100%; margin: 15px 0; padding: 15px; background: var(--bg-color); border: none; border-radius: 15px; box-shadow: var(--inner-shadow); color: var(--main-text); outline: none; box-sizing: border-box; }
+        .login-box button { width: 100%; background: var(--bg-color); color: var(--accent-blue); padding: 15px; border: none; border-radius: 15px; font-weight: bold; cursor: pointer; box-shadow: var(--soft-shadow); margin-top: 10px; }
+
+        .container { max-width: 900px; margin: auto; display: none; }
+        .soft-card { background: var(--bg-color); border-radius: 20px; padding: 20px; margin-bottom: 25px; box-shadow: var(--soft-shadow); position: relative; }
+
+        textarea { width: 100%; height: 120px; background: var(--bg-color); border: none; border-radius: 15px; box-shadow: var(--inner-shadow); color: var(--main-text); padding: 15px; box-sizing: border-box; resize: none; outline: none; }
+        
+        .btn-group { display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
+        .action-btn, select, .manual-input { background: var(--bg-color); border: none; border-radius: 12px; padding: 12px; font-weight: bold; color: var(--main-text); box-shadow: var(--soft-shadow); cursor: pointer; outline: none; }
+        .action-btn:active { box-shadow: var(--inner-shadow); }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; }
+        .stat-card { padding: 15px; text-align: center; border-radius: 15px; box-shadow: var(--inner-shadow); }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+        th { padding: 12px; color: var(--accent-blue); border-bottom: 1px solid #c9d1d9; }
+        td { padding: 12px; background: var(--bg-color); text-align: center; }
+        tr td:first-child { border-radius: 12px 0 0 12px; }
+        tr td:last-child { border-radius: 0 12px 12px 0; }
+        tr { box-shadow: 4px 4px 8px rgb(163,177,198,0.2); }
+
+        .net-value { font-size: 20px; color: var(--accent-green); font-weight: bold; }
+        .money-input { background: var(--bg-color); border: none; box-shadow: var(--inner-shadow); padding: 10px; width: 120px; text-align: center; border-radius: 10px; outline: none; }
+
+        .manual-entry-box { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; padding: 15px; border-radius: 15px; box-shadow: var(--inner-shadow); }
+        .manual-entry-box input { flex: 1; min-width: 80px; background: transparent; border: none; border-bottom: 1px solid var(--accent-blue); text-align: center; padding: 5px; }
+
+        .save-tools { position: absolute; top: 15px; left: 15px; display: flex; gap: 10px; }
+
+        .profit-section { margin-top: 25px; padding: 20px; border-radius: 20px; background: var(--bg-color); box-shadow: var(--inner-shadow); }
+        .profit-title { color: var(--accent-orange); font-weight: bold; margin-bottom: 15px; border-bottom: 2px dashed #b8b9be; padding-bottom: 5px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .soft-card { box-shadow: none !important; border: 1px solid #eee; page-break-after: always; }
+            .container { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="company-logo">SKYFAST</div>
+    <div class="login-box">
+        <h3 style="color:var(--accent-blue)">نظام الوكلاء</h3>
+        <input type="text" id="username" placeholder="USER ID">
+        <input type="password" id="password" placeholder="PASSCODE">
+        <button onclick="checkLogin()">AUTHENTICATE</button>
+    </div>
+</div>
+
+<div class="container" id="mainSystem">
+    <div class="soft-card no-print">
+        <textarea id="rawText" placeholder="الصق البيانات هنا..."></textarea>
+        <div class="btn-group">
+            <button class="action-btn" onclick="parseData()" style="color: var(--accent-green);">تحليل</button>
+            <select id="agentSelector" onchange="generateInvoice()" style="flex: 2;">
+                <option value="">-- اختر الوكيل --</option>
+            </select>
+            <button class="action-btn" onclick="clearAllData()" style="color: var(--accent-pink);">مسح الكل</button>
+            <button class="action-btn" onclick="window.print()" style="color: var(--accent-blue);">طباعة</button>
+        </div>
+
+        <div class="manual-entry-box">
+            <span style="font-size: 0.8rem; width: 100%; color: var(--accent-blue);">➕ إضافة باقة يدوية للوكيل المختار:</span>
+            <input type="text" id="manualName" placeholder="اسم الباقة">
+            <input type="number" id="manualPrice" placeholder="السعر">
+            <input type="number" id="manualCount" placeholder="العدد">
+            <button class="action-btn" onclick="addManualPackage()" style="padding: 5px 15px; font-size: 0.8rem;">إضافة</button>
+        </div>
+    </div>
+
+    <div id="providerGlobal" class="soft-card" style="display:none;">
+        <div class="save-tools no-print">
+            <button class="action-btn" onclick="saveGlobalFinance()" style="font-size: 0.7rem; padding: 5px;">حفظ البيانات</button>
+        </div>
+        <h3 style="color: var(--accent-green); margin-top: 0;">📊 الجرد الإجمالي (للمجهز)</h3>
+        <div class="stat-grid" id="globalStatsGrid"></div>
+        <div style="margin-top: 20px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center;">
+                <div>إجمالي المجهز: <span id="globalGrandTotal" class="net-value">0</span></div>
+                <div>المسدد للمجهز: <input type="number" id="globalPaid" class="money-input" placeholder="0" oninput="calcGlobalNet()"></div>
+                <div>متبقي للمجهز: <span id="globalNet" class="net-value" style="color: var(--accent-pink);">0</span></div>
+            </div>
+        </div>
+
+        <div class="profit-section">
+            <div class="profit-title">💰 تقرير الأرباح الصافية</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>صافي أرباح الوكلاء: <br><span id="totalAgentsNet" style="font-weight:bold; color:var(--accent-blue)">0</span></div>
+                <div>الربح الخام (قبل الصرف): <br><span id="rawProfit" style="font-weight:bold; color:var(--accent-green)">0</span></div>
+                <div style="grid-column: span 2;">
+                    الصرفيات: <input type="number" id="expenses" class="money-input" style="width: 100px;" placeholder="0" oninput="calcFinalProfits()">
+                </div>
+                <div style="background: white; padding: 10px; border-radius: 10px; grid-column: span 2; text-align: center; box-shadow: var(--soft-shadow);">
+                    <div style="color: var(--accent-pink); font-size: 0.9rem;">إجمالي الربح الصافي</div>
+                    <div id="finalTotalProfit" style="font-size: 1.5rem; font-weight: 900;">0</div>
+                </div>
+                <div style="text-align: center; padding: 10px; border-radius: 10px; box-shadow: var(--inner-shadow);">
+                    <div style="font-size: 0.8rem;">حصة الشريك 1</div>
+                    <div id="partner1Share" style="color:var(--accent-blue); font-weight: bold;">0</div>
+                </div>
+                <div style="text-align: center; padding: 10px; border-radius: 10px; box-shadow: var(--inner-shadow);">
+                    <div style="font-size: 0.8rem;">حصة الشريك 2</div>
+                    <div id="partner2Share" style="color:var(--accent-blue); font-weight: bold;">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="invoice" class="soft-card" style="display:none;">
+        <div class="save-tools no-print">
+            <button class="action-btn" onclick="saveAgentFinance()" style="font-size: 0.7rem; padding: 5px; color: var(--accent-green);">حفظ المالية</button>
+            <button class="action-btn" onclick="clearAgentData()" style="font-size: 0.7rem; padding: 5px; color: var(--accent-pink);">مسح بيانات الوكيل</button>
+        </div>
+        <h3 style="color: var(--accent-pink); text-align: center; margin-top: 0;">📑 كشف حساب الوكيل</h3>
+        <p>الوكيل: <strong id="invAgentName" style="color: var(--accent-blue);">---</strong></p>
+        
+        <table>
+            <thead><tr><th>الباقة</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+            <tbody id="summaryBody"></tbody>
+        </table>
+        
+        <div class="stat-card" style="margin: 20px 0; text-align: right;">
+            <div>المطلوب: <span id="invGrandTotal" style="font-weight: bold;">0</span></div>
+            <div style="margin: 10px 0;">الواصل: <input type="number" id="agentPaid" class="money-input" placeholder="0" oninput="calcAgentNet()"></div>
+            <div>الصافي (المتبقي بذمته): <span id="invNet" class="net-value" style="color: var(--accent-pink);">0</span></div>
+        </div>
+
+        <h4 style="color: var(--accent-blue); margin-bottom: 5px;">🕒 السجل التفصيلي</h4>
+        <table>
+            <thead><tr><th>الوقت</th><th>الباقة</th><th>العدد</th><th>السعر</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function checkLogin() {
+    if(document.getElementById('username').value === "ameer" && document.getElementById('password').value === "1991") {
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('mainSystem').style.display = 'block';
+        loadSavedData();
+    } else { alert("خطأ في البيانات"); }
+}
+
+const providerPrices = { "NB1": 17000, "NBMAX": 18000, "NB2": 28000, "NB3": 44000 };
+const agentConfig = {
+    "admin@bpwatani938": { name: "ماجد العواد", prices: { NBMAX: 21000, NB2: 32000, NB3: 45000 } },
+    "admin@stone4": { name: "ضياء الحود", prices: { NBMAX: 22000, NB2: 32000, NB3: 45000 } },
+    "admin@stone12": { name: "غانم المكوك", prices: { NBMAX: 28000, NB2: 40000, NB3: 55000 } },
+    "admin@hjali": { name: "محمد حاج علي", prices: { NBMAX: 30000, NB2: 40000, NB3: 55000 } },
+    "admin@stone16": { name: "عبدالعزيز", prices: { NBMAX: 30000, NB2: 40000, NB3: 55000 } },
+    "admin@stone17": { name: "ليث جدعة", prices: { NBMAX: 30000, NB2: 40000, NB3: 55000 } },
+    "admin@stone20": { name: "يونس عبد الرحمن", prices: { NBMAX: 30000, NB2: 40000, NB3: 55000 } },
+    "admin@stone1": { name: "محمد الدور", prices: { NBMAX: 30000, NB2: 40000, NB3: 55000 } },
+    "admin@stone5": { name: "برج غني", prices: { NBMAX: 30000, NB2: 40000, NB3: 55000 } },
+    "bpwatani1101": { name: "امير الشبالي", prices: { NBMAX: 35000, NB2: 45000, NB3: 60000 } },
+    "dhya@sultan": { name: "سلطان", prices: { NBMAX: 22000, NB2: 32000, NB3: 45000 } },
+    "shebaly3": { name: "غسان ابو امير", prices: { NBMAX: 30000, NB2: 40000, NB3: 55000 } },
+    "admin@stone13": { name: "وكيل ستون 13", prices: { NBMAX: 22000, NB2: 32000, NB3: 55000 } },
+    "bpwatani841": { name: "وكيل وطني 841", prices: { NBMAX: 30000, NB2: 40000, NB3: 55000 } }
+};
+
+let allData = [];
+let manualData = []; 
+let currentProviderTotal = 0;
+
+function parseData() {
+    const text = document.getElementById('rawText').value;
+    if(!text) return;
+    const lines = text.split('\n');
+    allData = [];
+    let globalS = { "NB1": 0, "NBMAX": 0, "NB2": 0, "NB3": 0 };
+    let agentsFound = new Set();
+
+    lines.forEach(l => {
+        const p = l.trim().split(/\s+/);
+        if(p.length >= 5) {
+            const count = parseInt(p[2]);
+            const aid = p[3].trim();
+            let type = p[4].toUpperCase();
+            if(p[5]) type += p[5].toUpperCase();
+            type = type.replace('-MSL', '').replace(' ', '');
+            if(type.includes("MAX")) type = "NBMAX";
+
+            if(!isNaN(count)) {
+                allData.push({ time: p[0]+" "+p[1], count, aid, type });
+                agentsFound.add(aid);
+                if(globalS.hasOwnProperty(type)) globalS[type] += count;
+            }
+        }
+    });
+
+    updateAgentSelector(agentsFound);
+    renderGlobal(globalS);
+    localStorage.setItem('skyfast_allData', JSON.stringify(allData));
+    calcFinalProfits();
+}
+
+function updateAgentSelector(agentsSet) {
+    const sel = document.getElementById('agentSelector');
+    sel.innerHTML = '<option value="">-- اختر الوكيل --</option>';
+    Array.from(agentsSet).forEach(id => {
+        const name = agentConfig[id] ? agentConfig[id].name : id;
+        sel.innerHTML += `<option value="${id}">${name}</option>`;
+    });
+}
+
+function addManualPackage() {
+    const aid = document.getElementById('agentSelector').value;
+    const name = document.getElementById('manualName').value;
+    const price = parseInt(document.getElementById('manualPrice').value);
+    const count = parseInt(document.getElementById('manualCount').value);
+
+    if(!aid || !name || isNaN(price) || isNaN(count)) {
+        alert("يرجى اختيار وكيل وإدخال بيانات الباقة اليدوية كاملة");
+        return;
+    }
+
+    manualData.push({ aid, type: name, price, count, time: "إضافة يدوية" });
+    localStorage.setItem('skyfast_manualData', JSON.stringify(manualData));
+    generateInvoice();
+    document.getElementById('manualName').value = '';
+    document.getElementById('manualPrice').value = '';
+    document.getElementById('manualCount').value = '';
+    calcFinalProfits();
+}
+
+function renderGlobal(stats) {
+    const grid = document.getElementById('globalStatsGrid');
+    document.getElementById('providerGlobal').style.display = 'block';
+    grid.innerHTML = ''; currentProviderTotal = 0;
+    for (let t in stats) {
+        if(stats[t] > 0) {
+            let sub = stats[t] * providerPrices[t]; 
+            currentProviderTotal += sub;
+            grid.innerHTML += `<div class="stat-card"><b>${t}</b><br>${stats[t]}<br><span style="color:var(--accent-blue)">${sub.toLocaleString()}</span></div>`;
+        }
+    }
+    document.getElementById('globalGrandTotal').innerText = currentProviderTotal.toLocaleString();
+    
+    const savedPaid = localStorage.getItem('skyfast_globalPaid') || 0;
+    document.getElementById('globalPaid').value = savedPaid;
+    calcGlobalNet();
+}
+
+function calcGlobalNet() {
+    const paid = parseInt(document.getElementById('globalPaid').value) || 0;
+    document.getElementById('globalNet').innerText = (currentProviderTotal - paid).toLocaleString();
+    calcFinalProfits();
+}
+
+function calcFinalProfits() {
+    let totalAgentsNet = 0;
+    const agentsPaidSaves = JSON.parse(localStorage.getItem('skyfast_agentsPaid') || "{}");
+    const activeAgents = new Set([...allData.map(d => d.aid), ...manualData.map(m => m.aid)]);
+    
+    activeAgents.forEach(aid => {
+        let agentDebt = 0;
+        const conf = agentConfig[aid];
+        allData.filter(d => d.aid === aid).forEach(d => {
+            const p = conf ? (conf.prices[d.type] || 30000) : 30000;
+            agentDebt += d.count * p;
+        });
+        manualData.filter(m => m.aid === aid).forEach(m => {
+            agentDebt += m.count * m.price;
+        });
+        
+        const paid = parseInt(agentsPaidSaves[aid] || 0);
+        totalAgentsNet += (agentDebt - paid);
+    });
+
+    document.getElementById('totalAgentsNet').innerText = totalAgentsNet.toLocaleString();
+    const globalNet = parseInt(document.getElementById('globalNet').innerText.replace(/,/g, '')) || 0;
+    const rawProfit = totalAgentsNet - globalNet;
+    document.getElementById('rawProfit').innerText = rawProfit.toLocaleString();
+
+    const expenses = parseInt(document.getElementById('expenses').value) || 0;
+    const finalProfit = rawProfit - expenses;
+    document.getElementById('finalTotalProfit').innerText = finalProfit.toLocaleString();
+
+    const share = finalProfit / 2;
+    document.getElementById('partner1Share').innerText = share.toLocaleString();
+    document.getElementById('partner2Share').innerText = share.toLocaleString();
+}
+
+function saveGlobalFinance() {
+    const paid = document.getElementById('globalPaid').value;
+    const exp = document.getElementById('expenses').value;
+    localStorage.setItem('skyfast_globalPaid', paid);
+    localStorage.setItem('skyfast_expenses', exp);
+    alert("تم حفظ البيانات المالية بنجاح");
+}
+
+function generateInvoice() {
+    const aid = document.getElementById('agentSelector').value;
+    if(!aid) return;
+    document.getElementById('invoice').style.display = 'block';
+    const conf = agentConfig[aid];
+    document.getElementById('invAgentName').innerText = conf ? conf.name : aid;
+    
+    const sB = document.getElementById('summaryBody');
+    const hB = document.getElementById('historyBody');
+    sB.innerHTML = ''; hB.innerHTML = '';
+    let agentTotal = 0; 
+    let summary = {};
+
+    allData.filter(d => d.aid === aid).forEach(d => {
+        const p = conf ? (conf.prices[d.type] || 30000) : 30000;
+        const sub = d.count * p;
+        hB.innerHTML += `<tr><td>${d.time}</td><td>${d.type}</td><td>${d.count}</td><td>${sub.toLocaleString()}</td></tr>`;
+        if(!summary[d.type]) summary[d.type] = { c: 0, m: 0, u: p };
+        summary[d.type].c += d.count; summary[d.type].m += sub;
+    });
+
+    manualData.filter(m => m.aid === aid).forEach(m => {
+        const sub = m.count * m.price;
+        hB.innerHTML += `<tr style="color:var(--accent-pink)"><td>${m.time}</td><td>${m.type}</td><td>${m.count}</td><td>${sub.toLocaleString()}</td></tr>`;
+        if(!summary[m.type]) summary[m.type] = { c: 0, m: 0, u: m.price };
+        summary[m.type].c += m.count; summary[m.type].m += sub;
+    });
+
+    for(let t in summary) {
+        agentTotal += summary[t].m;
+        sB.innerHTML += `<tr><td>${t}</td><td>${summary[t].c}</td><td>${summary[t].u.toLocaleString()}</td><td>${summary[t].m.toLocaleString()}</td></tr>`;
+    }
+    document.getElementById('invGrandTotal').innerText = agentTotal.toLocaleString();
+    
+    const agentPaidSaves = JSON.parse(localStorage.getItem('skyfast_agentsPaid') || "{}");
+    document.getElementById('agentPaid').value = agentPaidSaves[aid] || 0;
+    
+    const paid = parseInt(document.getElementById('agentPaid').value) || 0;
+    document.getElementById('invNet').innerText = (agentTotal - paid).toLocaleString();
+}
+
+function calcAgentNet() {
+    const total = parseInt(document.getElementById('invGrandTotal').innerText.replace(/,/g, '')) || 0;
+    const paid = parseInt(document.getElementById('agentPaid').value) || 0;
+    document.getElementById('invNet').innerText = (total - paid).toLocaleString();
+    
+    const aid = document.getElementById('agentSelector').value;
+    let agentPaidSaves = JSON.parse(localStorage.getItem('skyfast_agentsPaid') || "{}");
+    agentPaidSaves[aid] = paid;
+    localStorage.setItem('skyfast_agentsPaid', JSON.stringify(agentPaidSaves));
+    calcFinalProfits();
+}
+
+function saveAgentFinance() {
+    const aid = document.getElementById('agentSelector').value;
+    const paid = document.getElementById('agentPaid').value;
+    let agentPaidSaves = JSON.parse(localStorage.getItem('skyfast_agentsPaid') || "{}");
+    agentPaidSaves[aid] = paid;
+    localStorage.setItem('skyfast_agentsPaid', JSON.stringify(agentPaidSaves));
+    calcFinalProfits();
+    alert("تم حفظ المبالغ المالية للوكيل");
+}
+
+function clearAgentData() {
+    const aid = document.getElementById('agentSelector').value;
+    if(confirm("هل أنت متأكد من مسح كافة بيانات هذا الوكيل فقط؟")){
+        allData = allData.filter(d => d.aid !== aid);
+        manualData = manualData.filter(m => m.aid !== aid);
+        let agentPaidSaves = JSON.parse(localStorage.getItem('skyfast_agentsPaid') || "{}");
+        delete agentPaidSaves[aid];
+        
+        localStorage.setItem('skyfast_allData', JSON.stringify(allData));
+        localStorage.setItem('skyfast_manualData', JSON.stringify(manualData));
+        localStorage.setItem('skyfast_agentsPaid', JSON.stringify(agentPaidSaves));
+        
+        generateInvoice();
+        calcFinalProfits();
+        alert("تم مسح بيانات الوكيل");
+    }
+}
+
+function clearAllData() {
+    if(confirm("سيتم مسح كافة البيانات والجرد والديون، هل أنت متأكد؟")) {
+        localStorage.clear();
+        location.reload();
+    }
+}
+
+function loadSavedData() {
+    const savedAll = localStorage.getItem('skyfast_allData');
+    const savedManual = localStorage.getItem('skyfast_manualData');
+    const savedExp = localStorage.getItem('skyfast_expenses');
+    
+    if(savedExp) document.getElementById('expenses').value = savedExp;
+    if(savedManual) manualData = JSON.parse(savedManual);
+
+    if(savedAll) {
+        allData = JSON.parse(savedAll);
+        let agentsFound = new Set();
+        let globalS = { "NB1": 0, "NBMAX": 0, "NB2": 0, "NB3": 0 };
+        allData.forEach(d => {
+            agentsFound.add(d.aid);
+            if(globalS.hasOwnProperty(d.type)) globalS[d.type] += count;
+        });
+        updateAgentSelector(agentsFound);
+        renderGlobal(globalS);
+    }
+    calcFinalProfits();
+}
+</script>
+</body>
+</html>
